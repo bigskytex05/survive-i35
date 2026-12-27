@@ -14,6 +14,8 @@ signal drive_requested
 enum Step { CAR, PROP }
 
 const RACE_SCENE := "res://scenes/race/Race.tscn"
+## F3 in the garage: the snow rally visual test section, in the picked car.
+const SNOW_TEST_SCENE := "res://scenes/snow/SnowRally.tscn"
 const TURN_SPEED := 0.35        # turntable, rad/s
 const PANEL_WIDTH := 500.0
 const MARGIN := 24.0
@@ -89,7 +91,12 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
+	var key := event as InputEventKey
+	if key and key.pressed and not key.echo and key.physical_keycode == KEY_F3 and change_scene_on_go:
+		GameState.set_loadout(selected_car(), selected_paint(), selected_prop())
+		get_tree().change_scene_to_file.call_deferred(SNOW_TEST_SCENE)
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("ui_cancel"):
 		if step == Step.PROP:
 			_show_step(Step.CAR)
 			get_viewport().set_input_as_handled()

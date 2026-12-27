@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="LevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/LevelData.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+id = &"snow_test"
+title = "Snow Rally (visual test)"
+scenario = "A test drive for the new snow look: one short stretch past a frozen lake. Press F2 for graphics settings."
+start_town = &"hillsboro"
+destination = &"dallas"
+distance_m = 1800.0
+time_limit = 120.0
+traffic_density = 5.0
+speed_traps = 0
+success_line = "Made it through the snow. Somebody please explain mountains near Hillsboro."
+fail_line = "Snowed in. Somewhere, a Texan is buying every loaf of bread in the store."

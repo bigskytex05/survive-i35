@@ -249,3 +249,14 @@ static func _wheels(mk: MeshKit, w: float, r: float, axles: Array, width := 0.36
 			mk.xf = Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3(x * (w * 0.5 - width * 0.4), r, z))
 			mk.prism(Vector3(0, -width * 0.5, 0), r, r, width, 8, Palette.TIRE, true, true)
 	mk.xf = Transform3D.IDENTITY
+
+
+## Forgets cached meshes and materials (the visual theme changed; see VisualTheme).
+static func clear_cache() -> void:
+	_bodies.clear()
+	_lights.clear()
+	_tail_dim = null
+	_tail_bright = null
+	_blinker = null
+	_beacon = null
+	_police.clear()

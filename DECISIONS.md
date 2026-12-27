@@ -409,3 +409,22 @@ Newest phase at the bottom of each section is fine; just keep the reasoning.
   plus the stop) usually means missing kickoff. The balance bot now brakes for traps it can see
   (`SPOT_TRAP`), and `TRAFFIC=0` / `TRAPS=n` make it easy to measure things like this.
 - Lower construction-zone limits (spec section 10) will apply to traps once Phase 3 adds them.
+
+
+## Snow rally visual test
+
+- **One test section, switched by a theme flag.** `VisualTheme.snow` is on only while
+  `SnowRally.tscn` is loaded. Code-built meshes cache their material, so switching clears those caches;
+  leaving the section puts every other level back exactly as it was (tested).
+- **Stayed on the Compatibility renderer.** Switching to Forward+ would give real SSAO, volumetric fog and
+  screen-space reflections but would break the Android and web builds. Each effect has a Compatibility
+  version instead (see the README table), which is why AO, SSS and light shafts are approximations.
+- **The sky is a shader, not a downloaded HDRI.** No CC0 HDRI host was reachable when this was built.
+  The shader produces HDR values and Godot uses it for sky, ambient and reflections, so the "same
+  environment" goal holds; `SnowLook.panorama` accepts a real .hdr/.exr panorama.
+- **The chase camera wasn't changed.** It looks down steeply, so the sky and mountains rarely show; they
+  appear in the lake and in reflections. Tilting the camera would change how the game plays.
+- **Low-sun lighting is sensitive to normals.** At about 12 degrees of sun elevation a few degrees of
+  surface tilt flips a patch between sunlit and shadowed, so the drift and rut normals are deliberately gentle.
+- **Frame rate not measured on real hardware.** Screenshots come from a software renderer in a cloud
+  container; the F2 panel shows FPS on the target device.

@@ -26,3 +26,9 @@ static func cedar_mesh() -> ArrayMesh:
 		mk.prism(Vector3(0, 2.1, 0), 1.05, 0.0, 2.9, 7, Palette.LEAF_DARK.darkened(0.06))
 		_cedar = mk.commit()
 	return _cedar
+
+
+## Forgets cached meshes (the visual theme changed; see VisualTheme).
+static func clear_cache() -> void:
+	_oak = null
+	_cedar = null

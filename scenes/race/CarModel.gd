@@ -109,9 +109,13 @@ func _build_placeholder(data: CarData, paint: Color) -> void:
 			axles = _hatch(mk, tail_mk, data.size, paint)
 		_:
 			axles = _suv(mk, tail_mk, data.size, paint)
+	if VisualTheme.snow:
+		SnowCarKit.add_parts(mk, data, axles, wheel_radius)
 	var body := MeshInstance3D.new()
 	body.name = "Body"
 	body.mesh = mk.commit()
+	if VisualTheme.snow:
+		body.material_override = SnowCarKit.body_material(paint, data)
 	body_pivot.add_child(body)
 	var tail := MeshInstance3D.new()
 	tail.name = "Taillights"
@@ -122,7 +126,7 @@ func _build_placeholder(data: CarData, paint: Color) -> void:
 	# Wheels stay planted while the body bounces above them.
 	var w := data.size.x
 	var r := wheel_radius
-	var wheel_mesh := _wheel_mesh(r)
+	var wheel_mesh := SnowCarKit.wheel_mesh(r) if VisualTheme.snow else _wheel_mesh(r)
 	var positions: Array[Vector3] = [
 		Vector3(-w * 0.5 + 0.12, r, axles.x), Vector3(w * 0.5 - 0.12, r, axles.x),
 		Vector3(-w * 0.5 + 0.12, r, axles.y), Vector3(w * 0.5 - 0.12, r, axles.y),
@@ -134,6 +138,8 @@ func _build_placeholder(data: CarData, paint: Color) -> void:
 		var tire := MeshInstance3D.new()
 		tire.name = "Tire"
 		tire.mesh = wheel_mesh
+		if VisualTheme.snow:
+			tire.material_override = SnowCarKit.tire_material()
 		pivot.add_child(tire)
 		add_child(pivot)
 
@@ -257,3 +263,8 @@ static func _wheel_mesh(radius: float) -> ArrayMesh:
 			mk.box(Vector3(0, y, 0), Vector3(0.14, 0.03, radius * 1.1), Palette.HUB)
 		_wheel_meshes[key] = mk.commit()
 	return _wheel_meshes[key]
+
+
+## Forgets cached meshes (the visual theme changed; see VisualTheme).
+static func clear_cache() -> void:
+	_wheel_meshes.clear()

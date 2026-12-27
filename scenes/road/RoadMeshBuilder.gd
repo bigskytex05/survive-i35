@@ -164,3 +164,9 @@ static func _wire(mk: MeshKit, kappa: float, length: float, d: float, y: float) 
 		var pb := RoadGeo.point(kappa, b, d)
 		mk.quad(pa + lo, pb + lo, pb + hi, pa + hi, r, Palette.WIRE)
 		mk.quad(pa + lo, pb + lo, pb + hi, pa + hi, -r, Palette.WIRE)
+
+
+## Forgets cached meshes (the visual theme changed; see VisualTheme).
+static func clear_cache() -> void:
+	_surface_cache.clear()
+	_structure_cache.clear()

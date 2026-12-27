@@ -33,6 +33,11 @@ const GARAGE_SCENE := "res://scenes/main/Garage.tscn"
 @export var prop_data: PropData
 ## Take level, car, paint and prop from GameState when the garage set them.
 @export var use_loadout := true
+## Paints the player's car this color whatever the garage picked (the snow
+## rally's orange). Transparent = no override.
+@export var force_paint := Color(0, 0, 0, 0)
+## Drive this scene's level even when the garage picked another (test scenes).
+@export var keep_level := false
 @export_range(0, 2) var start_lane := 1
 ## Posted limit shown on the HUD (construction zones lower it from Phase 3).
 @export var speed_limit_mph := 75
@@ -72,10 +77,13 @@ var _jams_announced: Array[int] = []
 
 func _ready() -> void:
 	if use_loadout and GameState.has_loadout:
-		level = GameState.level
+		if not keep_level:
+			level = GameState.level
 		car_data = GameState.car
 		paint = GameState.paint
 		prop_data = GameState.prop
+	if force_paint.a > 0.0:
+		paint = force_paint
 	route = RouteMap.from_level(level)
 	if car_data:
 		car.setup(car_data, paint)
