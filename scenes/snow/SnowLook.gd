@@ -143,6 +143,8 @@ func _apply_settings() -> void:
 	# Soft shadows: wide, blurred cascades on High, one tighter map on Low.
 	# The cascades are stabilized by the engine (no shimmering as the camera
 	# moves) and the splits blend into each other, so no seams show.
+	# Desktop (Forward+) only: SSAO, SSIL, SSR, volumetric haze, TAA.
+	DesktopExtras.apply(environment, get_viewport(), Color(0.85, 0.88, 0.95), 0.003)
 	_sun.shadow_enabled = Graphics.is_on(&"shadows")
 	if high:
 		_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS

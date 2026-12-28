@@ -20,6 +20,13 @@ uniform float grime = 1.0;
 varying vec3 local_pos;
 varying vec3 world_pos;
 
+// Forward+ (desktop) passes vertex colors through as-is; Compatibility
+// converts them from sRGB. DesktopExtras sets this to 1 on Forward+.
+global uniform float fx_vertex_srgb;
+vec3 vertex_color(vec3 c) {
+	vec3 lin = mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
+	return mix(c, lin, fx_vertex_srgb);
+}
 void vertex() {
 	local_pos = VERTEX;
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -39,7 +46,7 @@ void fragment() {
 	vec3 n = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));
 	n = dot(n, VERTEX) > 0.0 ? -n : n;
 	vec3 wn = normalize((INV_VIEW_MATRIX * vec4(n, 0.0)).xyz);
-	vec3 base = COLOR.rgb;
+	vec3 base = vertex_color(COLOR.rgb);
 	float m_paint = max(is_color(base, paint, 0.16), is_color(base, clamp(paint + (vec3(1.0) - paint) * 0.08, 0.0, 1.0), 0.16));
 	float m_glass = max(is_color(base, glass, 0.08), is_color(base, glass * 0.75, 0.06));
 	float m_tire = is_color(base, tire, 0.06);

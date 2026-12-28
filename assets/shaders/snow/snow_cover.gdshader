@@ -20,6 +20,13 @@ uniform float ao_reach = 1.4;
 
 varying vec3 world_pos;
 
+// Forward+ (desktop) passes vertex colors through as-is; Compatibility
+// converts them from sRGB. DesktopExtras sets this to 1 on Forward+.
+global uniform float fx_vertex_srgb;
+vec3 vertex_color(vec3 c) {
+	vec3 lin = mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
+	return mix(c, lin, fx_vertex_srgb);
+}
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
@@ -30,7 +37,7 @@ void fragment() {
 	vec3 wn = normalize((INV_VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	vec3 base = albedo.rgb;
 	if (use_vertex_color) {
-		base *= COLOR.rgb;
+		base *= vertex_color(COLOR.rgb);
 	}
 	float lit = step(emission_energy, 0.0);
 	vec3 n_snow = noised(world_pos.xz * 1.3 + world_pos.y * 0.7);

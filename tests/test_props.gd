@@ -128,7 +128,7 @@ func test_props_only_fire_while_racing() -> void:
 	var race: Race = await start_race(make_level(), false, 3.0, 99, null, BEAMS)
 	await _press_prop()
 	check(race.props.cooldown_left == 0.0, "not during the countdown")
-	await hold([], 3 * 60)
+	await hold([], 3 * 60 + 15)  # countdown plus the loading frames before it
 	await _press_prop()
 	check(race.props.cooldown_left > 9.0, "the button works after GO")
 	await end_race(race)

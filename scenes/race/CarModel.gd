@@ -94,6 +94,71 @@ func set_brake_lights(on: bool) -> void:
 
 
 func _build_placeholder(data: CarData, paint: Color) -> void:
+	_build_detailed(data, paint)
+
+
+## The detailed car (VehicleShapes): a smooth lofted body with glass, chrome
+## and lamps, and alloy wheels that spin and steer.
+func _build_detailed(data: CarData, paint: Color) -> void:
+	body_pivot = Node3D.new()
+	body_pivot.name = "BodyPivot"
+	add_child(body_pivot)
+	var kind: VehicleShapes.Kind
+	match data.body_style:
+		CarData.BodyStyle.PICKUP:
+			kind = VehicleShapes.Kind.LIFTED_PICKUP
+		CarData.BodyStyle.HATCH:
+			kind = VehicleShapes.Kind.HATCH
+		_:
+			kind = VehicleShapes.Kind.SUV
+	var info := VehicleShapes.build(kind, data.size, paint, wheel_radius, false)
+	var body := MeshInstance3D.new()
+	body.name = "Body"
+	body.mesh = info["mesh"]
+	body_pivot.add_child(body)
+	if VisualTheme.snow:
+		# Slush and road salt up the sides: a grimier coat of the same paint.
+		var grimy := (VehicleMaterials.get_material(VehicleKit.Surf.PAINT).duplicate()) as ShaderMaterial
+		grimy.set_shader_parameter("grime", 1.0)
+		grimy.set_shader_parameter("dirt_color", Color(0.36, 0.34, 0.32))
+		for i in body.mesh.get_surface_count():
+			if body.mesh.surface_get_material(i) == VehicleMaterials.get_material(VehicleKit.Surf.PAINT):
+				body.set_surface_override_material(i, grimy)
+	var tail := MeshInstance3D.new()
+	tail.name = "Taillights"
+	tail.mesh = info["tail"]
+	tail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	body_pivot.add_child(tail)
+	var lamps: Array = info["headlights"]
+	headlights.clear()
+	for p: Vector3 in lamps:
+		headlights.append(p)
+	var axles: PackedFloat32Array = info["axles"]
+	var track: float = info["track"]
+	var width: float = info["wheel_w"]
+	var spokes: int = info.get("spokes", 5)
+	var rim: Color = info.get("rim", VehicleShapes.ALLOY)
+	for i in 4:
+		var side := -1.0 if i % 2 == 0 else 1.0
+		var pivot := Node3D.new()
+		pivot.name = WHEEL_NAMES[i]
+		pivot.position = Vector3(side * track, wheel_radius, axles[0] if i < 2 else axles[axles.size() - 1])
+		var tire := MeshInstance3D.new()
+		tire.name = "Tire"
+		tire.mesh = _detailed_wheel(wheel_radius, width, side, spokes, rim)
+		pivot.add_child(tire)
+		add_child(pivot)
+
+
+static func _detailed_wheel(r: float, width: float, side: float, spokes: int, rim: Color) -> ArrayMesh:
+	var key := "d|%.2f|%.2f|%d|%d|%s" % [r, width, side, spokes, rim.to_html()]
+	if not _wheel_meshes.has(key):
+		_wheel_meshes[key] = VehicleShapes.wheel_mesh(r, width, side, spokes, rim)
+	return _wheel_meshes[key]
+
+
+## The original box-built toy car (kept for reference; no longer used).
+func _build_toy(data: CarData, paint: Color) -> void:
 	body_pivot = Node3D.new()
 	body_pivot.name = "BodyPivot"
 	add_child(body_pivot)

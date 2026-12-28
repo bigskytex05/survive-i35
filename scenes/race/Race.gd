@@ -89,6 +89,11 @@ func _ready() -> void:
 		prop_data = GameState.prop
 	if force_paint.a > 0.0:
 		paint = force_paint
+	if not has_node("SnowLook") and not has_node("TexasLook"):
+		var look := TexasLook.new()
+		look.name = "TexasLook"
+		add_child(look)
+		look.setup_race(self)
 	route = RouteMap.from_level(level)
 	if car_data:
 		car.setup(car_data, paint)

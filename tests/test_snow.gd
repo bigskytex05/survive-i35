@@ -27,8 +27,12 @@ func test_snow_section_builds_snowy() -> void:
 	check((surface.mesh.surface_get_material(0) as ShaderMaterial).shader.resource_path.ends_with("snow_road.gdshader"),
 		"the road is snow-packed")
 	var body := race.car.model.get_node("BodyPivot/Body") as MeshInstance3D
-	check(body.material_override is ShaderMaterial and
-		(body.material_override as ShaderMaterial).shader.resource_path.ends_with("snow_car.gdshader"), "the car wears grime")
+	var grimy := false
+	for i in body.mesh.get_surface_count():
+		var mat := body.get_surface_override_material(i) as ShaderMaterial
+		if mat and mat.get_shader_parameter("grime") == 1.0:
+			grimy = true
+	check(grimy, "the car wears grime")
 	check(race.paint.is_equal_approx(SnowCarKit.RALLY_ORANGE), "the car is rally orange")
 	check(race.find_child("FrozenLake", false, false) != null, "the frozen lake is there")
 	check(race.find_child("SnowCarFX", false, false) != null, "the car's snow effects are there")

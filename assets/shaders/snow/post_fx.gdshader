@@ -23,6 +23,7 @@ uniform vec3 highlight_tint = vec3(1.04, 1.0, 0.94);
 uniform float contrast = 1.08;
 uniform float saturation = 1.08;
 uniform float vignette = 0.22;
+uniform vec3 vignette_tint = vec3(0.72, 0.78, 0.9);
 
 void fragment() {
 	vec2 uv = SCREEN_UV;
@@ -50,7 +51,7 @@ void fragment() {
 		c = mix(vec3(l2), c, saturation);
 		vec2 v = (uv - 0.5) * vec2(1.0, 0.8);
 		float vig = vignette * pow(clamp(length(v) * 1.35, 0.0, 1.0), 2.4);
-		c = mix(c, c * vec3(0.72, 0.78, 0.9), vig);
+		c = mix(c, c * vignette_tint, vig);
 	}
 	COLOR = vec4(clamp(c, 0.0, 1.0), 1.0);
 }

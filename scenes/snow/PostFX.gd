@@ -34,6 +34,17 @@ func _ready() -> void:
 	_apply_settings()
 
 
+## Sets the color grade (the snow rally's cool grade is the shader default).
+func set_grade(shadow_tint: Vector3, highlight_tint: Vector3, contrast: float, saturation: float,
+		vignette: float, vignette_tint: Vector3) -> void:
+	_mat.set_shader_parameter("shadow_tint", shadow_tint)
+	_mat.set_shader_parameter("highlight_tint", highlight_tint)
+	_mat.set_shader_parameter("contrast", contrast)
+	_mat.set_shader_parameter("saturation", saturation)
+	_mat.set_shader_parameter("vignette", vignette)
+	_mat.set_shader_parameter("vignette_tint", vignette_tint)
+
+
 func _apply_settings() -> void:
 	var grade := Graphics.is_on(&"grade")
 	var blur := Graphics.is_on(&"motion_blur")

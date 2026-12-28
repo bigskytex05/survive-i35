@@ -70,6 +70,11 @@ var _rev_tween: Tween
 
 func _ready() -> void:
 	_root.theme = UiTheme.get_theme()
+	var look := TexasLook.new()
+	look.name = "TexasLook"
+	add_child(look)
+	look.setup_scene($WorldEnvironment, $Sun, $Ground)
+	($Vignette as CanvasLayer).visible = false
 	if GameState.has_loadout:
 		# Back from a race: start from what was picked last time.
 		car_index = maxi(cars.find(GameState.car), 0)

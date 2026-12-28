@@ -47,6 +47,24 @@ trooper also starts a chase, radar detector or not.
 | Censored Gesture | Nearest driver within 15 m swerves at you. Usually they wreck and take 1-3 cars with them; sometimes they connect. Brake or steer to dodge. 8 s cooldown |
 | High Beams | 4 s of light. Drivers ahead in the beam slow down and wander until 3 s after it leaves them. 10 s cooldown |
 
+## Look and cars (every level)
+
+Every level now uses a golden-hour Texas look: an HDR sky with clouds and a low sun, a procedural
+concrete-and-asphalt road (paint lines, wheel tracks, patches, tar snakes, rumble strips), pasture with
+swales and caliche, live oaks and cedars, filmic (AgX) tone mapping, glow and soft shadows. All cars,
+the player's and traffic, are lofted models with real body shapes, wheel arches, glass, chrome and
+lights, built in code (`core/VehicleKit.gd`, `core/VehicleShapes.gd`), with clear-coat paint.
+
+- **Engine sound:** a rev model with a gearbox (`scenes/race/EngineSound.gd`): it shifts up under
+  throttle and settles into a steady cruise note, instead of sitting on the redline at top speed.
+- **Desktop extras:** desktop builds run Godot's Forward+ renderer and add screen-space ambient
+  occlusion, reflections, thin volumetric haze and temporal anti-aliasing on High
+  (`scenes/look/DesktopExtras.gd`). Phones and the web stay on Compatibility and don't show these;
+  the rest of the look is the same everywhere. To drop the layer, delete the
+  `rendering_method.pc` line in `project.godot`.
+- **Screenshots:** `tools/capture/Showroom.tscn` lines up every vehicle; `tools/capture/SceneShot.tscn`
+  shoots any scene.
+
 ## Snow rally visual test (one section)
 
 A trial of a new look: a late-afternoon mountain snow rally with low warm sun, cool blue shadows and
@@ -138,3 +156,5 @@ Set `GODOT=/path/to/godot` if the binary isn't `godot4` on your PATH.
 | `scenes/ui/` | Touch controls, pause menu, results screen, progress strip, popups, vignette, prop dial, radar box, censor overlay, pursuit meter, ticket card |
 | `core/` | Mesh builder, shared materials, UI theme, `VisualTheme` (Texas or snow) |
 | `scenes/snow/`, `assets/shaders/snow/`, `autoload/Graphics.gd` | The snow rally test section, its shaders, and the graphics settings |
+| `scenes/look/`, `assets/shaders/look/`, `assets/shaders/vehicle/` | The Texas look (sky, road, ground, lighting), desktop-only extras, car paint and glass |
+| `core/VehicleKit.gd`, `core/VehicleShapes.gd`, `core/VehicleMaterials.gd` | Car and truck models built in code |

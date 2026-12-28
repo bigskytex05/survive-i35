@@ -49,7 +49,7 @@ func _ready() -> void:
 	var surface := MeshInstance3D.new()
 	surface.name = "Surface"
 	surface.mesh = SnowMeshes.road_surface(length, kappa) if VisualTheme.snow \
-		else RoadMeshBuilder.surface_mesh(length, kappa)
+		else LookMeshes.road_surface(length, kappa)
 	surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(surface)
 

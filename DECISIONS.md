@@ -430,3 +430,23 @@ Newest phase at the bottom of each section is fine; just keep the reasoning.
   container; the F2 panel shows FPS on the target device.
 
 - **Loading pause before the countdown.** The freezes at load and at GO were shaders compiling the first time they're drawn (the Compatibility renderer and WebGL compile on first use). Race now draws its first frames behind a "Loading..." card, from the chase camera and with a small warm-up rig (`core/ShaderWarmup.gd`) for materials that would otherwise first show up mid-race, then starts the intro and countdown. `tools/capture/FrameTimes.tscn` measures it: run with `MESA_SHADER_CACHE_DISABLE=true` to see real compile times.
+
+## Restyle: cars, look, engine sound (requested after the snow test)
+
+- **Cars are lofted, not boxes.** Each body is a run of cross-sections along its length (sill, belt,
+  glass, roof) with arches cut where the wheels are, so one builder makes sedans, SUVs, hatches,
+  minivans, pickups, police cars and the semi cab. Code-built keeps the download small and lets
+  traffic recolor freely; materials are shared per surface (paint, glass, trim, chrome, rubber, lens)
+  so the draw-call count stays close to the old boxes.
+- **Paint fakes its reflections.** The clear-coat shader adds a sky-horizon-ground reflection from a
+  few uniforms, so cars look glossy on Compatibility without reflection probes.
+- **Engine: gears, not a redline.** The old note was pitch = speed, so cruising at top speed held the
+  limiter. Now a small gearbox model with shift hysteresis picks the gear; full throttle shifts up
+  near 90% revs and top speed sits around 80% revs in top gear. Tests check one upshift per gear and
+  a steady cruise note.
+- **Forward+ only on desktop, and only additive.** `rendering_method.pc = forward_plus`, with `.web`
+  and `.mobile` kept on Compatibility. `DesktopExtras` turns on SSAO, SSR, volumetric haze and TAA
+  when Forward+ is running and does nothing otherwise. SSIL and PCSS sun softening were tried and
+  left off: both speckled at the tires. Forward+ doesn't convert vertex colors from sRGB the way
+  Compatibility does, so the shaders that use vertex colors linearize them when the global
+  `fx_vertex_srgb` is 1 (set by `DesktopExtras`).
