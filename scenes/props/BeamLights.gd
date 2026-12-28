@@ -18,7 +18,8 @@ var _t := 0.0
 
 
 ## `model` is the player's CarModel. Length in meters, half_angle in radians.
-func build(model: CarModel, length: float, half_angle: float) -> void:
+## `with_pool` = false leaves out the pool of light on the road (low beams).
+func build(model: CarModel, length: float, half_angle: float, with_pool := true) -> void:
 	_beam_mat = ShaderMaterial.new()
 	_beam_mat.shader = BEAM_SHADER
 	_pool_mat = ShaderMaterial.new()
@@ -41,9 +42,10 @@ func build(model: CarModel, length: float, half_angle: float) -> void:
 		flare.position = lamp + Vector3(0.0, 0.0, -0.1)
 		body.add_child(flare)
 		nose = lamp.z
-	var pool := _mesh_part(_pool_mesh(length * 0.85, half_angle), _pool_mat)
-	pool.position = Vector3(0.0, 0.06, nose)
-	model.add_child(pool)
+	if with_pool:
+		var pool := _mesh_part(_pool_mesh(length * 0.85, half_angle), _pool_mat)
+		pool.position = Vector3(0.0, 0.06, nose)
+		model.add_child(pool)
 	set_intensity(0.0)
 
 

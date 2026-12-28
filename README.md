@@ -47,6 +47,57 @@ trooper also starts a chase, radar detector or not.
 | Censored Gesture | Nearest driver within 15 m swerves at you. Usually they wreck and take 1-3 cars with them; sometimes they connect. Brake or steer to dodge. 8 s cooldown |
 | High Beams | 4 s of light. Drivers ahead in the beam slow down and wander until 3 s after it leaves them. 10 s cooldown |
 
+## Look and cars (every level)
+
+Every level now uses a golden-hour Texas look: an HDR sky with clouds and a low sun, a procedural
+concrete-and-asphalt road (paint lines, wheel tracks, patches, tar snakes, rumble strips), pasture with
+swales and caliche, live oaks and cedars, filmic (AgX) tone mapping, glow and soft shadows. All cars,
+the player's and traffic, are lofted models with real body shapes, wheel arches, glass, chrome and
+lights, built in code (`core/VehicleKit.gd`, `core/VehicleShapes.gd`), with clear-coat paint.
+
+- **Engine sound:** a rev model with a gearbox (`scenes/race/EngineSound.gd`): it shifts up under
+  throttle and settles into a steady cruise note, instead of sitting on the redline at top speed.
+- **Desktop extras:** desktop builds run Godot's Forward+ renderer and add screen-space ambient
+  occlusion, reflections, thin volumetric haze and temporal anti-aliasing on High
+  (`scenes/look/DesktopExtras.gd`). Phones and the web stay on Compatibility and don't show these;
+  the rest of the look is the same everywhere. To drop the layer, delete the
+  `rendering_method.pc` line in `project.godot`.
+- **Screenshots:** `tools/capture/Showroom.tscn` lines up every vehicle; `tools/capture/SceneShot.tscn`
+  shoots any scene.
+
+## Snow rally visual test (one section)
+
+A trial of a new look: a late-afternoon mountain snow rally with low warm sun, cool blue shadows and
+an orange rally car. It lives in one short test section only (`scenes/snow/SnowRally.tscn`); every
+other level looks exactly as before. Gameplay, physics and controls are unchanged (a test drives the
+same inputs with and without snow and checks the car ends up in the same place).
+
+- **Open it:** press **F3** in the garage (uses the car you picked), or open `scenes/snow/SnowRally.tscn`
+  in the editor and press F6.
+- **Graphics settings:** **F2** (or the GFX button on the left edge) shows Low / High presets, a switch
+  for each effect and the frame rate. Phones and the web start on Low, desktops on High. Saved to
+  `user://settings.cfg`.
+- **Screenshots:** `tools/capture.sh out=$PWD/after.png` takes the fixed-camera comparison shot;
+  add `plain=1` for the same road in the normal look, `quality=low` or `quality=off`, or
+  `off=motion_blur,reflection` to switch effects off. See `docs/screenshots/snow/`.
+
+![Before and after](docs/screenshots/snow/before_after_grid.jpg)
+
+| Effect | How it's done in the Compatibility renderer | Low | High |
+|---|---|---|---|
+| Procedural noise | World-space value noise at 3 to 5 scales: snow tone, wind drifts, grain, bare patches, road wear | 2 octaves | more |
+| Normal maps, tire tracks | Normals from noise derivatives; ruts and tread in the road shader; live tracks behind the rear wheels | on | on |
+| Roughness | Per surface: glossy ice and wet ruts, satin paint, matte snow and rubber | on | on |
+| Ambient occlusion | No SSAO in this renderer: contact shadows under tires, trees and rocks, plus height-based darkening | on | on |
+| HDR sky | An HDR sky shader (sun about 40x brighter than white) drives the background, ambient light and reflections. `SnowLook.panorama` takes a real .hdr/.exr instead | on | on |
+| Soft shadows | Low sun; blended, stabilized cascades with wide soft filtering | 1 map, 2048 | 2 cascades, 4096 |
+| Planar reflection | Mirrored camera into a half-res texture, only for the frozen lake, only while it's on screen | off (sky only) | on |
+| Subsurface scattering | Faked: a warm glow on snow seen against the sun and at thin edges | on | on |
+| Wheel spray | Pooled puffs per wheel, rate from speed and wheel slip | max 48 | max 160 |
+| Volumetric light | No volumetric fog here: soft additive shafts slanting from the sun past trees, visible headlight cones | off | on (+ real spot lights) |
+| Motion blur | Full-screen pass streaking away from where the camera is heading, scaled by speed, masked off the car | off | on |
+| Color grade | Filmic tone mapping plus one grade: cool shadows, warm highlights, contrast, cool vignette | on | on |
+
 ## Run it in the Godot editor
 
 1. Install Godot 4.4 or newer (standard build, not .NET).
@@ -103,4 +154,7 @@ Set `GODOT=/path/to/godot` if the binary isn't `godot4` on your PATH.
 | `scenes/road/` | Road math (`RoadGeo`, `RoadSpec`), streaming (`RoadManager`), chunks |
 | `scenes/race/` | Race flow, clock, route markers, car controller and placeholder model, camera, HUD |
 | `scenes/ui/` | Touch controls, pause menu, results screen, progress strip, popups, vignette, prop dial, radar box, censor overlay, pursuit meter, ticket card |
-| `core/` | Mesh builder, shared materials, UI theme |
+| `core/` | Mesh builder, shared materials, UI theme, `VisualTheme` (Texas or snow) |
+| `scenes/snow/`, `assets/shaders/snow/`, `autoload/Graphics.gd` | The snow rally test section, its shaders, and the graphics settings |
+| `scenes/look/`, `assets/shaders/look/`, `assets/shaders/vehicle/` | The Texas look (sky, road, ground, lighting), desktop-only extras, car paint and glass |
+| `core/VehicleKit.gd`, `core/VehicleShapes.gd`, `core/VehicleMaterials.gd` | Car and truck models built in code |

@@ -24,6 +24,7 @@ var _squeal: AudioStreamPlayer
 var _siren: AudioStreamPlayer
 var _squeal_level := 0.0
 var _engine_throttle := 0.0
+var _engine_model: EngineSound
 var _scrape_in := 0.0
 var _last_tick := -1
 
@@ -60,20 +61,14 @@ func siren() -> AudioStreamPlayer:
 	return _siren
 
 
-## The engine note for a car at `speed_ratio` (0..1 of top speed): it rises
-## through each gear and drops back at the shift. No gears: a straight climb.
+## The steady engine note for a car at `speed_ratio` (0..1 of top speed), in
+## the gear it would settle into (see EngineSound for the live model).
 static func engine_pitch(data: CarData, speed_ratio: float) -> float:
-	var r := clampf(speed_ratio, 0.0, 1.0)
-	var low := data.engine_pitch.x
-	var high := data.engine_pitch.y
-	if data.engine_gears <= 0:
-		return lerpf(low, high, r)
-	var geared := r * data.engine_gears
-	var gear := mini(int(geared), data.engine_gears - 1)
-	var within := geared - gear
-	# Each shift lands a little higher than the last, like a real gearbox.
-	var start := low if gear == 0 else lerpf(low, high, 0.42 + 0.06 * gear)
-	return lerpf(start, high, within)
+	return EngineSound.pitch_at(data, speed_ratio)
+
+
+func engine_model() -> EngineSound:
+	return _engine_model
 
 
 func _physics_process(delta: float) -> void:
@@ -88,15 +83,19 @@ func _physics_process(delta: float) -> void:
 
 func _update_engine(delta: float) -> void:
 	var car := _race.car
+	if _engine_model == null or _engine_model.data != car.car_data:
+		_engine_model = EngineSound.new(car.car_data)
+		_engine_model.reset(absf(car.speed) / car.top_speed())
 	var throttle := car.throttle
 	var ratio := absf(car.speed) / car.top_speed()
-	if _race.state == Race.State.COUNTDOWN:
+	var at_line := _race.state == Race.State.COUNTDOWN
+	if at_line:
 		# Revving at the line.
 		throttle = Input.get_action_strength("accelerate")
-		ratio = throttle * 0.35
 	_engine_throttle = move_toward(_engine_throttle, throttle, delta * 4.0)
-	var pitch := engine_pitch(car.car_data, ratio) * (1.0 + 0.04 * _engine_throttle)
-	Sfx.set_loop(_engine, 1.0, ENGINE_DB + THROTTLE_DB * (_engine_throttle - 1.0), pitch)
+	_engine_model.update(ratio, _engine_throttle, delta, at_line)
+	var gain := ENGINE_DB + THROTTLE_DB * (_engine_model.engine_load - 1.0) + 2.0 * (_engine_model.rpm - 0.5)
+	Sfx.set_loop(_engine, 1.0, gain, _engine_model.pitch())
 
 
 func _update_squeal(delta: float) -> void:

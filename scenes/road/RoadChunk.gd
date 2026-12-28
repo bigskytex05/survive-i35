@@ -48,7 +48,8 @@ var _structures: MeshInstance3D
 func _ready() -> void:
 	var surface := MeshInstance3D.new()
 	surface.name = "Surface"
-	surface.mesh = RoadMeshBuilder.surface_mesh(length, kappa)
+	surface.mesh = SnowMeshes.road_surface(length, kappa) if VisualTheme.snow \
+		else LookMeshes.road_surface(length, kappa)
 	surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(surface)
 
@@ -59,6 +60,8 @@ func _ready() -> void:
 
 	_oaks = _make_trees("Oaks", Foliage.oak_mesh())
 	_cedars = _make_trees("Cedars", Foliage.cedar_mesh())
+	if VisualTheme.snow:
+		add_child(SnowChunkDecor.new())
 
 
 func place(s: float, pos: Vector3, yaw: float) -> void:

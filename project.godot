@@ -24,6 +24,7 @@ config/icon="res://icon.svg"
 Palette="*res://autoload/Palette.gd"
 GameState="*res://autoload/GameState.gd"
 AudioManager="*res://autoload/AudioManager.gd"
+Graphics="*res://autoload/Graphics.gd"
 
 [display]
 
@@ -95,10 +96,47 @@ pause={
 
 common/physics_interpolation=true
 
+[shader_globals]
+
+fx_noise={
+"type": "float",
+"value": 1.0
+}
+fx_normal={
+"type": "float",
+"value": 1.0
+}
+fx_rough={
+"type": "float",
+"value": 1.0
+}
+fx_ao={
+"type": "float",
+"value": 1.0
+}
+fx_sss={
+"type": "float",
+"value": 1.0
+}
+fx_detail={
+"type": "float",
+"value": 1.0
+}
+fx_vertex_srgb={
+"type": "float",
+"value": 0.0
+}
+sun_direction={
+"type": "vec3",
+"value": Vector3(-0.8, 0.21, -0.55)
+}
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+renderer/rendering_method.web="gl_compatibility"
+renderer/rendering_method.pc="forward_plus"
 textures/vram_compression/import_etc2_astc=true
 anti_aliasing/quality/msaa_3d=1
 lights_and_shadows/directional_shadow/size=2048

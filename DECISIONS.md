@@ -409,3 +409,44 @@ Newest phase at the bottom of each section is fine; just keep the reasoning.
   plus the stop) usually means missing kickoff. The balance bot now brakes for traps it can see
   (`SPOT_TRAP`), and `TRAFFIC=0` / `TRAPS=n` make it easy to measure things like this.
 - Lower construction-zone limits (spec section 10) will apply to traps once Phase 3 adds them.
+
+
+## Snow rally visual test
+
+- **One test section, switched by a theme flag.** `VisualTheme.snow` is on only while
+  `SnowRally.tscn` is loaded. Code-built meshes cache their material, so switching clears those caches;
+  leaving the section puts every other level back exactly as it was (tested).
+- **Stayed on the Compatibility renderer.** Switching to Forward+ would give real SSAO, volumetric fog and
+  screen-space reflections but would break the Android and web builds. Each effect has a Compatibility
+  version instead (see the README table), which is why AO, SSS and light shafts are approximations.
+- **The sky is a shader, not a downloaded HDRI.** No CC0 HDRI host was reachable when this was built.
+  The shader produces HDR values and Godot uses it for sky, ambient and reflections, so the "same
+  environment" goal holds; `SnowLook.panorama` accepts a real .hdr/.exr panorama.
+- **The chase camera wasn't changed.** It looks down steeply, so the sky and mountains rarely show; they
+  appear in the lake and in reflections. Tilting the camera would change how the game plays.
+- **Low-sun lighting is sensitive to normals.** At about 12 degrees of sun elevation a few degrees of
+  surface tilt flips a patch between sunlit and shadowed, so the drift and rut normals are deliberately gentle.
+- **Frame rate not measured on real hardware.** Screenshots come from a software renderer in a cloud
+  container; the F2 panel shows FPS on the target device.
+
+- **Loading pause before the countdown.** The freezes at load and at GO were shaders compiling the first time they're drawn (the Compatibility renderer and WebGL compile on first use). Race now draws its first frames behind a "Loading..." card, from the chase camera and with a small warm-up rig (`core/ShaderWarmup.gd`) for materials that would otherwise first show up mid-race, then starts the intro and countdown. `tools/capture/FrameTimes.tscn` measures it: run with `MESA_SHADER_CACHE_DISABLE=true` to see real compile times.
+
+## Restyle: cars, look, engine sound (requested after the snow test)
+
+- **Cars are lofted, not boxes.** Each body is a run of cross-sections along its length (sill, belt,
+  glass, roof) with arches cut where the wheels are, so one builder makes sedans, SUVs, hatches,
+  minivans, pickups, police cars and the semi cab. Code-built keeps the download small and lets
+  traffic recolor freely; materials are shared per surface (paint, glass, trim, chrome, rubber, lens)
+  so the draw-call count stays close to the old boxes.
+- **Paint fakes its reflections.** The clear-coat shader adds a sky-horizon-ground reflection from a
+  few uniforms, so cars look glossy on Compatibility without reflection probes.
+- **Engine: gears, not a redline.** The old note was pitch = speed, so cruising at top speed held the
+  limiter. Now a small gearbox model with shift hysteresis picks the gear; full throttle shifts up
+  near 90% revs and top speed sits around 80% revs in top gear. Tests check one upshift per gear and
+  a steady cruise note.
+- **Forward+ only on desktop, and only additive.** `rendering_method.pc = forward_plus`, with `.web`
+  and `.mobile` kept on Compatibility. `DesktopExtras` turns on SSAO, SSR, volumetric haze and TAA
+  when Forward+ is running and does nothing otherwise. SSIL and PCSS sun softening were tried and
+  left off: both speckled at the tires. Forward+ doesn't convert vertex colors from sRGB the way
+  Compatibility does, so the shaders that use vertex colors linearize them when the global
+  `fx_vertex_srgb` is 1 (set by `DesktopExtras`).

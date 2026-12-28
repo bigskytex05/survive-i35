@@ -129,13 +129,41 @@ func test_engine_note_climbs_through_the_gears() -> void:
 	var suv: CarData = load("res://data/cars/suv.tres")
 	var ev: CarData = load("res://data/cars/ev.tres")
 	check_near(RaceAudio.engine_pitch(suv, 0.0), suv.engine_pitch.x, 0.001, "idle at a standstill")
-	check(RaceAudio.engine_pitch(suv, 0.19) > RaceAudio.engine_pitch(suv, 0.05), "revs up in first gear")
-	check(RaceAudio.engine_pitch(suv, 0.21) < RaceAudio.engine_pitch(suv, 0.19), "drops at the shift")
-	check_near(RaceAudio.engine_pitch(suv, 1.0), suv.engine_pitch.y, 0.001, "tops out at top speed")
+	check(RaceAudio.engine_pitch(suv, 0.15) > RaceAudio.engine_pitch(suv, 0.05), "revs up in first gear")
+	check(RaceAudio.engine_pitch(suv, 1.0) < suv.engine_pitch.y - 0.1, "top speed is a cruise, well under redline")
 	var rising := true
 	for i in 20:
 		rising = rising and RaceAudio.engine_pitch(ev, (i + 1) / 20.0) > RaceAudio.engine_pitch(ev, i / 20.0)
 	check(rising, "the EV has no gears: its whine just rises")
+	# Full throttle from a stop to top speed: shifts up once per gear, never
+	# hunts back down, and the revs never touch the limiter.
+	for car: CarData in [suv, load("res://data/cars/truck.tres") as CarData]:
+		var model := EngineSound.new(car)
+		model.reset(0.0)
+		var shifts := 0
+		var downshifts := 0
+		var last := model.gear
+		var peak := 0.0
+		var r := 0.0
+		for i in 1200:
+			r = minf(1.0, r + (1.0 - r * r) * 0.004)
+			model.update(r, 1.0, 1.0 / 60.0)
+			if model.gear > last:
+				shifts += 1
+			elif model.gear < last:
+				downshifts += 1
+			last = model.gear
+			peak = maxf(peak, model.rpm)
+		check(shifts == car.engine_gears - 1 and downshifts == 0, "%s: one clean shift per gear (%d up, %d down)" % [car.id, shifts, downshifts])
+		check(peak < 0.97, "%s: never bounces off the limiter (peak %.2f)" % [car.id, peak])
+		# Holding top speed with tiny speed wobbles: the note stays put.
+		var lo := 9.0
+		var hi := 0.0
+		for i in 600:
+			model.update(1.0 - 0.02 * sin(i * 0.3), 1.0, 1.0 / 60.0)
+			lo = minf(lo, model.pitch())
+			hi = maxf(hi, model.pitch())
+		check(hi - lo < 0.05, "%s: steady note cruising flat out (swing %.3f)" % [car.id, hi - lo])
 
 
 func test_race_sounds() -> void:
