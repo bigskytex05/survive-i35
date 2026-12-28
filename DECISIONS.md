@@ -428,3 +428,5 @@ Newest phase at the bottom of each section is fine; just keep the reasoning.
   surface tilt flips a patch between sunlit and shadowed, so the drift and rut normals are deliberately gentle.
 - **Frame rate not measured on real hardware.** Screenshots come from a software renderer in a cloud
   container; the F2 panel shows FPS on the target device.
+
+- **Loading pause before the countdown.** The freezes at load and at GO were shaders compiling the first time they're drawn (the Compatibility renderer and WebGL compile on first use). Race now draws its first frames behind a "Loading..." card, from the chase camera and with a small warm-up rig (`core/ShaderWarmup.gd`) for materials that would otherwise first show up mid-race, then starts the intro and countdown. `tools/capture/FrameTimes.tscn` measures it: run with `MESA_SHADER_CACHE_DISABLE=true` to see real compile times.
